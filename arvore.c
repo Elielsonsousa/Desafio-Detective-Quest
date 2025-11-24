@@ -1,87 +1,74 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-// Estrutura do nó da árvore
-typedef struct No {
-    int valor;
-    struct No *esq;
-    struct No *dir;
-} No;
+// Estrutura da sala da mansão
+typedef struct Sala {
+    char nome[50];
+    struct Sala* esq;
+    struct Sala* dir;
+} Sala;
 
-// Função para criar um novo nó
-No* criarNo(int valor) {
-    No* novo = (No*) malloc(sizeof(No));
-    novo->valor = valor;
-    novo->esq = NULL;
-    novo->dir = NULL;
-    return novo;
+// Função: cria uma nova sala dinamicamente
+Sala* criarSala(const char* nome) {
+    Sala* nova = (Sala*) malloc(sizeof(Sala));
+    strcpy(nova->nome, nome);
+    nova->esq = NULL;
+    nova->dir = NULL;
+    return nova;
 }
 
-// Inserção na árvore binária de busca
-No* inserir(No* raiz, int valor) {
-    if (raiz == NULL) {
-        return criarNo(valor);
-    }
+// Função: permite ao jogador explorar a mansão
+void explorarSalas(Sala* atual) {
+    char opcao;
 
-    if (valor < raiz->valor) {
-        raiz->esq = inserir(raiz->esq, valor);
-    } else if (valor > raiz->valor) {
-        raiz->dir = inserir(raiz->dir, valor);
-    }
-    
-    return raiz;
-}
+    while (atual != NULL) {
+        printf("\nVocê está na sala: %s\n", atual->nome);
 
-// ------------ Percursos -----------------
+        // Se for folha, terminou a exploração
+        if (atual->esq == NULL && atual->dir == NULL) {
+            printf("Não há mais caminhos. Fim da exploração!\n");
+            return;
+        }
 
-// Pré-ordem: raiz → esquerda → direita
-void preOrdem(No* raiz) {
-    if (raiz != NULL) {
-        printf("%d ", raiz->valor);
-        preOrdem(raiz->esq);
-        preOrdem(raiz->dir);
-    }
-}
+        printf("Escolha para onde ir:\n");
+        if (atual->esq != NULL) printf("(e) Ir para a esquerda (%s)\n", atual->esq->nome);
+        if (atual->dir != NULL) printf("(d) Ir para a direita (%s)\n", atual->dir->nome);
+        printf("(s) Sair\n> ");
 
-// Em ordem: esquerda → raiz → direita
-void emOrdem(No* raiz) {
-    if (raiz != NULL) {
-        emOrdem(raiz->esq);
-        printf("%d ", raiz->valor);
-        emOrdem(raiz->dir);
-    }
-}
+        scanf(" %c", &opcao);
 
-// Pós-ordem: esquerda → direita → raiz
-void posOrdem(No* raiz) {
-    if (raiz != NULL) {
-        posOrdem(raiz->esq);
-        posOrdem(raiz->dir);
-        printf("%d ", raiz->valor);
+        if (opcao == 'e' && atual->esq != NULL) {
+            atual = atual->esq;
+        } 
+        else if (opcao == 'd' && atual->dir != NULL) {
+            atual = atual->dir;
+        }
+        else if (opcao == 's') {
+            printf("Exploração encerrada.\n");
+            return;
+        }
+        else {
+            printf("Opção inválida! Tente novamente.\n");
+        }
     }
 }
 
-// Programa principal
 int main() {
-    No* raiz = NULL;
-    int valores[] = {50, 30, 70, 20, 40, 60, 80};
-    int tamanho = sizeof(valores) / sizeof(valores[0]);
+    // Montando a mansão (árvore binária fixa)
+    Sala* hall = criarSala("Hall de Entrada");
 
-    // Inserindo elementos
-    for (int i = 0; i < tamanho; i++) {
-        raiz = inserir(raiz, valores[i]);
-    }
+    hall->esq = criarSala("Sala de Estar");
+    hall->dir = criarSala("Cozinha");
 
-    printf("Pré-ordem: ");
-    preOrdem(raiz);
+    hall->esq->esq = criarSala("Biblioteca");
+    hall->esq->dir = criarSala("Jardim");
 
-    printf("\nEm ordem: ");
-    emOrdem(raiz);
+    hall->dir->esq = criarSala("Despensa");
+    hall->dir->dir = criarSala("Sala de Jantar");
 
-    printf("\nPós-ordem: ");
-    posOrdem(raiz);
-
-    printf("\n");
+    printf("Bem-vindo ao Detective Quest!\n");
+    explorarSalas(hall);
 
     return 0;
 }
